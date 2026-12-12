@@ -224,3 +224,9 @@
   font-size: 0.875rem;
   color: #38bdf8;
 }
+
+.uploadNote {
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
+  color: #64748b;
+}

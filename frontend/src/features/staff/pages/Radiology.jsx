@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
 import styles from './Radiology.module.css';
+import { renderSlice, uploadStudy } from '../../imaging/api/imagingApi';
+import { API_BASE_URL } from '../../../utils/constants';
 
 export default function Radiology() {
     const [selectedImage, setSelectedImage] = useState(null);
@@ -16,54 +18,65 @@ export default function Radiology() {
         { id: 3, patient: 'Emma Wilson', type: 'Bitewing X-Ray', date: '2026-07-20', status: 'Analyzed' }
     ];
 
-    const handleFileChange = (e) => {
+    const [serverId, setServerId] = useState(null);
+    const [uploadNote, setUploadNote] = useState('');
+
+    // Every scan is also uploaded to the backend, because the SimpleITK filters run on the
+    // server and need the id of the stored file (the old code always sent file_id: 1).
+    const handleFileChange = async (e) => {
         const file = e.target.files[0];
-        if (file) {
+        if (!file) return;
+        setProcessedImage(null);
+        setCdssResult(null);
+        setActiveFilter('none');
+        setServerId(null);
+        setSelectedImage(null);
+
+        const isPlainImage = file.type.startsWith('image/');
+        if (isPlainImage) {
             const reader = new FileReader();
-            reader.onload = (event) => {
-                setSelectedImage(event.target.result);
-                setProcessedImage(null);
-                setCdssResult(null);
-                setActiveFilter('none');
-            };
+            reader.onload = (event) => setSelectedImage(event.target.result);
             reader.readAsDataURL(file);
+        }
+
+        setUploadNote('Uploading scan to server…');
+        try {
+            const study = await uploadStudy([file]);
+            setServerId(study.id);
+            setUploadNote('');
+            if (!isPlainImage) {
+                // DICOM: the browser cannot show it directly, so ask the server for a PNG preview
+                const data = await renderSlice({ file_id: study.id, filter_type: 'original' });
+                setSelectedImage(data.image);
+            }
+        } catch (err) {
+            console.error('Upload error:', err);
+            setUploadNote(`Server upload failed (${err.message}). Filters are unavailable.`);
         }
     };
 
     const applyFilter = async (filterType) => {
         if (!selectedImage) return;
         setActiveFilter(filterType);
-        
+
         if (filterType === 'none') {
             setProcessedImage(null);
+            return;
+        }
+        if (!serverId) {
+            setUploadNote('The scan is not on the server yet, so filters cannot run.');
             return;
         }
 
         setFilterLoading(true);
         try {
-            // Send request to Django imaging processing endpoint
-            const formData = new FormData();
-            const response = await fetch(selectedImage);
-            const blob = await response.blob();
-            formData.append('file', blob, 'scan.png');
-            formData.append('filter_type', filterType);
-
-            // Attempt endpoint or perform canvas visual enhancement
-            const apiRes = await fetch('http://localhost:8000/api/imaging/process/', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ file_id: 1, filter_type: filterType })
-            });
-            const data = await apiRes.json();
-            if (data.success && data.image) {
-                setProcessedImage(data.image);
-            } else {
-                // High-quality local visual effect simulation fallback if no server file ID exists
-                setProcessedImage(selectedImage);
-            }
+            const data = await renderSlice({ file_id: serverId, filter_type: filterType });
+            setProcessedImage(data.image);
         } catch (err) {
             console.error('Filter processing error:', err);
-            setProcessedImage(selectedImage);
+            setUploadNote(`Filter failed: ${err.message}`);
+            setProcessedImage(null);
+            setActiveFilter('none');
         } finally {
             setFilterLoading(false);
         }
@@ -78,7 +91,7 @@ export default function Radiology() {
             const blob = await response.blob();
             formData.append('image', blob, 'xray.png');
 
-            const apiResponse = await fetch('http://localhost:8000/api/cdss/predict/', {
+            const apiResponse = await fetch(`${API_BASE_URL}/cdss/predict/`, {
                 method: 'POST',
                 body: formData,
             });
@@ -116,7 +129,7 @@ export default function Radiology() {
                     <div className={styles.card}>
                         <h3 className={styles.cardTitle}>Upload Dental Scan</h3>
                         <label className={styles.uploadBox}>
-                            <input type="file" accept="image/*" onChange={handleFileChange} className={styles.fileInput} />
+                            <input type="file" accept="image/*,.dcm,.dicom,application/dicom" onChange={handleFileChange} className={styles.fileInput} />
                             <div className={styles.uploadContent}>
                                 <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
                                     <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
@@ -126,6 +139,7 @@ export default function Radiology() {
                                 <span>{selectedImage ? 'Change Image' : 'Select X-Ray / DICOM Scan'}</span>
                             </div>
                         </label>
+                        {uploadNote && <p className={styles.uploadNote}>{uploadNote}</p>}
                     </div>
 
                     {selectedImage && (

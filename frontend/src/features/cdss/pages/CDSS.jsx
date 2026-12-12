@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import styles from './CDSS.module.css';
+import { API_BASE_URL } from '../../../utils/constants';
 
 export default function CDSS() {
     const [selectedImage, setSelectedImage] = useState(null);
@@ -35,7 +36,7 @@ export default function CDSS() {
             const blob = await response.blob();
             formData.append('image', blob, 'xray.png');
 
-            const apiResponse = await fetch('http://localhost:8000/api/cdss/predict/', {
+            const apiResponse = await fetch(`${API_BASE_URL}/cdss/predict/`, {
                 method: 'POST',
                 body: formData,
             });

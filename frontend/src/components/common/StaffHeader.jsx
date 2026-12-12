@@ -1,9 +1,9 @@
 import React from "react";
 import styles from "./StaffHeader.module.css";
+import { getDisplayName } from "../../utils/currentUser";
 
-// Later the name will come from context (AuthContext)
 export default function StaffHeader() {
-  const staffName = "Dr. Ahmed Aly";
+  const staffName = getDisplayName();
 
   return (
     <div className={styles.header}>

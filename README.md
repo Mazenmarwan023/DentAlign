@@ -98,6 +98,8 @@ Add your website screenshots into the `docs/screenshots/` folder matching the fi
 
 ## 🚀 Quick Start Guide
 
+> 📘 **New to this?** Follow the detailed beginner guide in [RUNNING_LOCALLY.md](./RUNNING_LOCALLY.md) (database, backend, frontend, DICOM viewer, AI model file).
+
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/Mazenmarwan023/DentAlign.git
@@ -110,14 +112,15 @@ cd DentAlign
 source .venv/bin/activate   # On Windows: .venv\Scripts\activate
 
 # Install Dependencies
-pip install -r backend/requirements.txt
+python -m pip install -r backend/requirements.txt
 
 # Run Migrations & Seed Demo Accounts
-python backend/manage.py migrate
-python backend/seed_demo_accounts.py
+cd backend
+python manage.py migrate
+python seed_demo_accounts.py
 
 # Start Django Backend Server (Port 8000)
-python backend/manage.py runserver 0.0.0.0:8000
+python manage.py runserver
 ```
 
 ### 3. Frontend Setup (Vite + React)
@@ -160,6 +163,9 @@ DentAlign/
 │   ├── medical/              # Patient medical history & diagnoses
 │   ├── patients/             # Patient management endpoints
 │   ├── staff/                # Doctor & staff profile views
+│   ├── cdss/models/          # Put UNetEfficientnetB0-best.pth here (not in git)
+│   ├── scripts/old_debug/    # Old one-off debug scripts (not needed to run the app)
+│   ├── backups/              # Database backups (not in git)
 │   ├── manage.py
 │   └── seed_demo_accounts.py # Demo user seeder script
 ├── frontend/                 # React + Vite application
