@@ -6,7 +6,7 @@ Endpoints (all under /api/imaging/, all need the login token):
   GET    studies/             list studies (patients only get their own; staff may add ?patient=<id>)
   GET    studies/<id>/        details of one study
   PATCH  studies/<id>/        staff: link the study to a patient {"patient": "<patient_id>"}
-  DELETE studies/<id>/        delete a study and its files (staff only)
+  DELETE studies/<id>/        delete a study and its files (doctors only)
   POST   process/             render one 2D slice of a study as a PNG
                               (plane, slice, window/level, optional filter)
 
@@ -240,6 +240,11 @@ def _patient_from_request(value):
         raise ValueError('Unknown patient') from None
 
 
+def _is_doctor(user):
+    role = getattr(user, 'role', None)
+    return bool(role and role.name == 'Doctor')
+
+
 def _patient_forbidden():
     return Response({'error': 'Patients can only view their own images.'}, status=403)
 
@@ -340,8 +345,8 @@ class StudyDetailView(APIView):
         return Response(_study_payload(record))
 
     def delete(self, request, pk):
-        if _is_patient(request.user):
-            return _patient_forbidden()
+        if not _is_doctor(request.user):
+            return Response({'error': 'Only doctors can delete imaging studies.'}, status=403)
         record = _get_visible(request.user, pk)
         if record is None:
             return Response({'error': 'Study not found'}, status=404)

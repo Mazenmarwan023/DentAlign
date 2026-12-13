@@ -21,6 +21,8 @@ class IsDoctorOnly(BasePermission):
     """
     Permission class that allows only doctors
     """
+    message = 'Only doctors can do this.'
+
     def has_permission(self, request, view):
         if not request.user.is_authenticated:
             return False

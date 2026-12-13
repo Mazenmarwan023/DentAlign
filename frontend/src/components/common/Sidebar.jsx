@@ -2,6 +2,7 @@ import React from "react";
 import { NavLink } from "react-router-dom";
 import styles from "./Sidebar.module.css";
 import logo from "../../assets/logos/medical-logo.png";
+import { isDoctor } from "../../utils/currentUser";
 
 export default function Sidebar({ open, onClose }) {
   return (
@@ -68,6 +69,7 @@ export default function Sidebar({ open, onClose }) {
           </NavLink>
         </li>
 
+        {isDoctor() && (
         <li>
           <NavLink 
             to="/staff/reports"
@@ -77,6 +79,7 @@ export default function Sidebar({ open, onClose }) {
             Reports & Metrics
           </NavLink>
         </li>
+        )}
 
       </ul>
     </aside>

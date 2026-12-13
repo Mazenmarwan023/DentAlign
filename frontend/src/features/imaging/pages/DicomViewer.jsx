@@ -1,5 +1,6 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import styles from './DicomViewer.module.css';
+import { isDoctor } from '../../../utils/currentUser';
 import {
     assignStudyToPatient,
     deleteStudy,
@@ -398,7 +399,7 @@ export default function DicomViewer({ readOnly = false }) {
                                         ))}
                                     </select>
                                 )}
-                                {!readOnly && (
+                                {!readOnly && isDoctor() && (
                                 <button
                                     className={styles.deleteBtn}
                                     onClick={(e) => handleDelete(s, e)}

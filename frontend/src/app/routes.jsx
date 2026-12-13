@@ -106,7 +106,7 @@ const routes = [
   {
     path: "/staff/reports",
     element: (
-      <RoleBasedRoute allowedRoles={['Doctor', 'Nurse', 'Staff']}>
+      <RoleBasedRoute allowedRoles={['Doctor']}>
         <StaffLayout><StaffReports /></StaffLayout>
       </RoleBasedRoute>
     ),
@@ -187,7 +187,11 @@ const routes = [
   },
   {
     path: "/cdss",
-    element: <CDSS />,
+    element: (
+      <RoleBasedRoute allowedRoles={['Doctor']}>
+        <CDSS />
+      </RoleBasedRoute>
+    ),
   },
 ];
 

@@ -33,9 +33,13 @@ into one system:
 | Role | What they can do |
 |---|---|
 | **Doctor** | Staff dashboard, appointments, patient list and details, radiology and AI caries detection, DICOM viewer, reports, profile |
-| **Nurse** | Same staff portal as the doctor (dashboard, patients, appointments, imaging) |
-| **Staff** (front desk) | Same staff portal |
+| **Nurse** | Dashboard, appointments, patients, radiology filters, DICOM viewer (upload, view, link scans to patients), profile. **No** AI caries detection, deleting studies, or reports |
+| **Staff** (front desk) | Same as the nurse |
 | **Patient** | Patient dashboard, book appointments, profile, own radiology images, history, prescriptions, bills |
+
+Doctor-only tools: **AI caries detection**, **deleting imaging studies**, and **Reports**.
+Nurses and front-desk staff don't see them in the menu, and the server refuses those actions if
+anyone tries them anyway.
 
 Each role logs in on the same page. The system then sends each person to their own portal, and
 blocks pages that belong to other roles. This is **Role-Based Access Control (RBAC)**.
