@@ -5,14 +5,10 @@ import menuIcon from "../../assets/icons/menu.png";
 import bellIcon from "../../assets/icons/bell.png";
 import logoutIcon from "../../assets/icons/logout.png"; 
 import logo from "../../assets/logos/medical-logo.png";
+import { getInitials } from "../../utils/currentUser";
 
 export default function StaffNavbar({ onMenuToggle }) {
-  const staffName = "Ahmed Aly";
-  const initials = staffName
-    .split(" ")
-    .slice(0, 2)
-    .map((n) => n[0])
-    .join("");
+  const initials = getInitials();
 
   return (
     <nav className={styles.navbar}>

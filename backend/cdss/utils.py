@@ -18,7 +18,10 @@ warnings.filterwarnings(action='ignore', category=UserWarning)
 device = 'cuda' if torch.cuda.is_available() else 'cpu'
 
 # Path to your saved model file - Using the path provided by the user
-MODEL_PATH = '/Users/macbook/Documents/HIS/Project/Dental_CDSS_model_2/UNetEfficientnetB0-best.pth'
+# Put the trained model file at backend/cdss/models/UNetEfficientnetB0-best.pth,
+# or point CDSS_MODEL_PATH (in backend/.env) at wherever the file lives.
+DEFAULT_MODEL_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'models', 'UNetEfficientnetB0-best.pth')
+MODEL_PATH = os.getenv('CDSS_MODEL_PATH') or DEFAULT_MODEL_PATH
 
 # The image size used during evaluation
 IMAGE_SIZE = (384, 768)
@@ -33,7 +36,16 @@ transform_test = transforms.Compose([
 # Global model variable
 loaded_model = None
 
+def _build_unet():
+    """The architecture the model was trained with: U-Net, EfficientNet-B0 encoder, 1-channel (grayscale) input,
+    1 output class (caries mask). Only used when the .pth file holds weights (a state_dict) instead of a whole model."""
+    return smp.Unet(encoder_name='efficientnet-b0', encoder_weights=None, in_channels=1, classes=1)
+
+
 def load_model():
+    """Loads the trained model. Works for both ways of saving in PyTorch:
+       torch.save(model, path)               -> whole model object
+       torch.save(model.state_dict(), path)  -> weights only (also inside {'model_state_dict': ...} checkpoints)"""
     global loaded_model
     if loaded_model is not None:
         return loaded_model
@@ -42,11 +54,29 @@ def load_model():
         if not os.path.exists(MODEL_PATH):
             print(f"Model file not found at: {MODEL_PATH}")
             return None
-            
+
         print(f"Loading model from {MODEL_PATH}...")
-        loaded_model = torch.load(MODEL_PATH, map_location=device)
-        loaded_model.eval()
-        print(f"Model loaded successfully.")
+        obj = torch.load(MODEL_PATH, map_location=device)
+
+        if isinstance(obj, torch.nn.Module):
+            model = obj
+        elif isinstance(obj, dict):
+            state = obj
+            for key in ('model_state_dict', 'state_dict', 'model'):
+                if key in obj and isinstance(obj[key], dict):
+                    state = obj[key]
+                    break
+            # Weights saved from nn.DataParallel start with "module."
+            state = {k[len('module.'):] if k.startswith('module.') else k: v for k, v in state.items()}
+            model = _build_unet()
+            model.load_state_dict(state)
+        else:
+            raise TypeError(f"Unexpected content in model file: {type(obj).__name__}")
+
+        model.to(device)
+        model.eval()
+        loaded_model = model
+        print("Model loaded successfully.")
         return loaded_model
     except Exception as e:
         print(f"Error loading model: {e}")
@@ -59,7 +89,10 @@ def predict_caries_mask(input_image: Image.Image):
     """
     model = load_model()
     if model is None:
-        raise Exception("Model not loaded")
+        raise Exception(
+            f"AI model file not found at {MODEL_PATH}. Copy UNetEfficientnetB0-best.pth there "
+            "or set CDSS_MODEL_PATH in backend/.env"
+        )
 
     # 2. Pre-process Image: Apply transforms and add batch dimension
     input_tensor = transform_test(input_image).unsqueeze(0).to(device)

@@ -170,3 +170,43 @@
 .quickBtn:hover {
   background: #eef2f7;
 }
+
+/* ---- Layout fixes ----
+   The "buttons" are <Link> (<a>) elements, which are inline by default: their padding
+   overlapped the text above and they kept the link underline. Make them real blocks,
+   and lay each card out as a column so the button sits at the bottom of every card. */
+.card {
+  display: flex;
+  flex-direction: column;
+}
+
+.details {
+  margin-bottom: 16px;
+}
+
+.emptyState {
+  color: #64748b;
+  font-size: 15px;
+  margin: 4px 0 20px;
+}
+
+.primaryBtn,
+.secondaryBtn,
+.quickBtn {
+  display: block;
+  box-sizing: border-box;
+  text-align: center;
+  text-decoration: none;
+  line-height: 1.4;
+}
+
+.primaryBtn,
+.secondaryBtn {
+  margin-top: auto;
+}
+
+.primaryBtn:hover,
+.secondaryBtn:hover,
+.quickBtn:hover {
+  text-decoration: none;
+}

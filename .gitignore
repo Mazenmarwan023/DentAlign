@@ -26,3 +26,8 @@ db.sqlite3
 # Environment variables
 .env
 .env.local
+
+# Uploaded imaging studies and AI model weights
+backend/media/
+*.pth
+backend/backups/

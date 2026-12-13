@@ -13,7 +13,7 @@ class IsDoctorOrStaff(BasePermission):
             return False
         
         # Allow doctors and certain staff roles
-        allowed_roles = ['Doctor', 'Nurse', 'Dental Assistant']
+        allowed_roles = ['Doctor', 'Nurse', 'Staff', 'Dental Assistant']
         return request.user.role.name in allowed_roles
 
 

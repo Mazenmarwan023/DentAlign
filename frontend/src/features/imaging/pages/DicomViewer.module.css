@@ -24,6 +24,8 @@
 .subtitle {
   color: #64748b;
   margin: 0;
+  max-width: 760px;
+  line-height: 1.5;
 }
 
 .toolbar {
@@ -51,11 +53,16 @@
   background: #0369a1;
 }
 
+.uploadBtn:disabled {
+  background: #7dd3fc;
+  cursor: wait;
+}
+
 .toolBtn {
   background: #ffffff;
   border: 1px solid #cbd5e1;
   color: #334155;
-  padding: 0.6rem 1rem;
+  padding: 0.45rem 0.8rem;
   border-radius: 8px;
   font-weight: 500;
   cursor: pointer;
@@ -66,15 +73,137 @@
   background: #f1f5f9;
 }
 
+.errorMessage {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  background: #fef2f2;
+  color: #b91c1c;
+  border: 1px solid #fecaca;
+  border-radius: 8px;
+  padding: 0.75rem 1rem;
+  margin-bottom: 1rem;
+  font-size: 0.9rem;
+}
+
+.dismissBtn {
+  background: none;
+  border: none;
+  color: inherit;
+  cursor: pointer;
+  font-size: 1rem;
+}
+
+.layout {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1.25rem;
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+}
+
+.sidebar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 1rem;
+  max-height: 680px;
+  overflow-y: auto;
+}
+
+.sidebarTitle {
+  margin: 0 0 0.75rem;
+  font-size: 1rem;
+  color: #1e293b;
+}
+
+.muted {
+  color: #94a3b8;
+  font-size: 0.875rem;
+  margin: 0;
+}
+
+.studyList {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.studyItem {
+  position: relative;
+  padding: 0.6rem 2rem 0.6rem 0.75rem;
+  border: 1px solid #e2e8f0;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, border-color 0.15s ease;
+}
+
+.studyItem:hover {
+  background: #f8fafc;
+}
+
+.activeStudy {
+  border-color: #0284c7;
+  background: #e0f2fe;
+}
+
+.activeStudy:hover {
+  background: #e0f2fe;
+}
+
+.studyName {
+  font-weight: 600;
+  color: #0f172a;
+  font-size: 0.875rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.studyMeta {
+  color: #64748b;
+  font-size: 0.75rem;
+  margin-top: 2px;
+}
+
+.deleteBtn {
+  position: absolute;
+  top: 0.45rem;
+  right: 0.35rem;
+  background: none;
+  border: none;
+  cursor: pointer;
+  opacity: 0.45;
+  font-size: 0.85rem;
+}
+
+.deleteBtn:hover {
+  opacity: 1;
+}
+
+.main {
+  min-width: 0;
+}
+
 .controlsBar {
   display: flex;
   align-items: center;
-  gap: 2rem;
+  flex-wrap: wrap;
+  gap: 1rem 1.5rem;
   background: #ffffff;
-  padding: 0.75rem 1.5rem;
+  padding: 0.75rem 1rem;
   border-radius: 8px;
   border: 1px solid #e2e8f0;
-  margin-bottom: 1.5rem;
+  margin-bottom: 1rem;
   font-size: 0.875rem;
   color: #475569;
 }
@@ -82,23 +211,55 @@
 .sliderLabel {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.5rem;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.sliderLabel select,
+.presetSelect {
+  padding: 0.3rem 0.4rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  color: #334155;
+}
+
+.segmented {
+  display: inline-flex;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.segBtn {
+  background: #ffffff;
+  border: none;
+  padding: 0.4rem 0.8rem;
+  cursor: pointer;
+  color: #334155;
   font-weight: 500;
 }
 
-.fileNameBadge {
+.segBtn + .segBtn {
+  border-left: 1px solid #cbd5e1;
+}
+
+.segActive {
+  background: #0284c7;
+  color: #ffffff;
+}
+
+.buttonGroup {
+  display: flex;
+  gap: 0.4rem;
   margin-left: auto;
-  font-weight: 600;
-  color: #0284c7;
-  background: #e0f2fe;
-  padding: 0.25rem 0.75rem;
-  border-radius: 20px;
 }
 
 .viewportContainer {
   width: 100%;
-  height: 550px;
-  background: #090d16;
+  height: 560px;
+  background: #000000;
   border-radius: 12px;
   overflow: hidden;
   position: relative;
@@ -106,6 +267,7 @@
   align-items: center;
   justify-content: center;
   border: 1px solid #1e293b;
+  user-select: none;
 }
 
 .placeholder {
@@ -123,18 +285,93 @@
   stroke: #475569;
 }
 
-.canvasArea {
+.dicomImage {
   width: 100%;
   height: 100%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  overflow: hidden;
+  object-fit: contain;
+  cursor: grab;
+  image-rendering: auto;
 }
 
-.dicomImage {
-  max-width: 90%;
-  max-height: 90%;
-  object-fit: contain;
-  transition: transform 0.15s ease-out;
+.overlayTopLeft,
+.overlayBottomLeft,
+.busy,
+.overlayCenter {
+  position: absolute;
+  color: #e2e8f0;
+  font-size: 0.75rem;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-shadow: 0 1px 2px #000;
+  pointer-events: none;
+  line-height: 1.5;
+}
+
+.overlayTopLeft {
+  top: 0.6rem;
+  left: 0.75rem;
+}
+
+.overlayBottomLeft {
+  bottom: 0.6rem;
+  left: 0.75rem;
+  text-transform: none;
+}
+
+.busy {
+  top: 0.6rem;
+  right: 0.75rem;
+  color: #7dd3fc;
+}
+
+.overlayCenter {
+  color: #94a3b8;
+  font-size: 0.9rem;
+}
+
+.sliceBar {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin-top: 0.75rem;
+}
+
+.sliceRange {
+  flex: 1;
+}
+
+.sliceCount {
+  font-size: 0.85rem;
+  color: #475569;
+  min-width: 70px;
+  text-align: right;
+}
+
+/* Patient link (staff only) */
+.patientPicker {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.85rem;
+  color: #475569;
+  font-weight: 600;
+}
+
+.select {
+  padding: 0.5rem 0.6rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+  background: #ffffff;
+  font-size: 0.85rem;
+  max-width: 220px;
+}
+
+.assignSelect {
+  margin-top: 6px;
+  width: 100%;
+  padding: 0.3rem 0.4rem;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  background: #ffffff;
+  font-size: 0.75rem;
+  color: #334155;
 }

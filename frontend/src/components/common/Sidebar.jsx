@@ -60,6 +60,16 @@ export default function Sidebar({ open, onClose }) {
 
         <li>
           <NavLink 
+            to="/dicom"
+            className={({ isActive }) => isActive ? styles.active : ""}
+            onClick={onClose}
+          >
+            DICOM Viewer
+          </NavLink>
+        </li>
+
+        <li>
+          <NavLink 
             to="/staff/reports"
             className={({ isActive }) => isActive ? styles.active : ""}
             onClick={onClose}

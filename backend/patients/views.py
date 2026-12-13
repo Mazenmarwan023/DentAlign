@@ -68,15 +68,15 @@ def dashboard_stats(request):
         today = timezone.now().date()
         upcoming_appointments = Appointment.objects.filter(
             patient=patient,
-            appointment_date__gte=today,
+            start_time__date__gte=today,
             status__in=['scheduled', 'confirmed']
-        ).order_by('appointment_date', 'start_time')[:3]
+        ).order_by('start_time')[:3]
         
         # Get recent appointments for history
         recent_appointments = Appointment.objects.filter(
             patient=patient,
-            appointment_date__lt=today
-        ).order_by('-appointment_date', '-start_time')[:5]
+            start_time__date__lt=today
+        ).order_by('-start_time')[:5]
         
         # Get pending invoices
         pending_invoices = Invoice.objects.filter(
@@ -86,8 +86,8 @@ def dashboard_stats(request):
         
         # Get recent treatments
         recent_treatments = Treatment.objects.filter(
-            patient=patient
-        ).order_by('-appointment__appointment_date')[:3]
+            appointment__patient=patient
+        ).order_by('-appointment__start_time')[:3]
         
         # Get medical records count
         medical_records_count = MedicalRecord.objects.filter(patient=patient).count()
@@ -307,9 +307,12 @@ def available_doctors(request):
         service_id = request.GET.get('service')
         
         # Get all staff who can see patients
+        # Doctors are staff whose user account has the "Doctor" role (role_title is free text,
+        # e.g. "Dentist / Orthodontist", so matching only exact titles missed real doctors)
         staff_members = Staff.objects.filter(
-            role_title__in=['Doctor', 'Dentist', 'Orthodontist', 'Radiologist']
-        ).select_related('user')
+            Q(user__role__name='Doctor') |
+            Q(role_title__in=['Doctor', 'Dentist', 'Orthodontist', 'Radiologist'])
+        ).select_related('user').distinct()
         
         doctors_data = []
         for staff in staff_members:

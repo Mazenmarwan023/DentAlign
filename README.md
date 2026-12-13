@@ -45,20 +45,34 @@
 
 ---
 
-### 4. AI Caries Detection (CDSS)
+### 4. Radiology & AI Caries Detection (CDSS)
 
-<img width="1787" height="1033" alt="Screenshot 2026-07-31 at 6 16 40 PM" src="https://github.com/user-attachments/assets/9bfa420e-c7eb-4caf-beb5-fb749038f207" />
+Upload a dental X-ray, apply SimpleITK filters, and run the U-Net model: suspected caries are highlighted in red with a confidence score.
+
+<img width="2000" alt="Radiology page with AI caries detection overlay" src="docs/screenshots/radiology-ai-caries-detection.png" />
 
 
 ---
 
-### 5. Patient Portal & Booking Flow
+### 5. Medical Imaging (DICOM) Viewer
+
+Staff upload DICOM files, DICOM series or X-ray images, adjust level/width, zoom, pan and filter, and link each study to a patient.
+
+<img width="2000" alt="DICOM viewer with studies list and patient linking" src="docs/screenshots/dicom-viewer-staff.png" />
+
+---
+
+### 6. Patient Portal & Booking Flow
 
 <img width="1775" height="867" alt="Screenshot 2026-07-31 at 6 22 31 PM" src="https://github.com/user-attachments/assets/67a106ed-6bed-4ab8-bd6c-2fa33c293e2c" />
 
 <img width="1784" height="1012" alt="Screenshot 2026-07-31 at 6 22 48 PM" src="https://github.com/user-attachments/assets/7f46d54a-9d09-4ab0-8053-928889bc7559" />
 
 <img width="1782" height="839" alt="Screenshot 2026-07-31 at 6 23 08 PM" src="https://github.com/user-attachments/assets/1257217b-986f-40b1-917d-ef106aab8f07" />
+
+Patients can view the X-rays their clinic shared with them (view-only):
+
+<img width="2000" alt="Patient radiology images page" src="docs/screenshots/patient-radiology-images.png" />
 
 
 ---
@@ -75,6 +89,10 @@
 
 ## Quick Start Guide
 
+> 📄 **What does it do?** Read the [project overview](./PROJECT_OVERVIEW.md) (features, roles, AI model, architecture).
+>
+> 📘 **New to this?** Follow the detailed beginner guide in [RUNNING_LOCALLY.md](./RUNNING_LOCALLY.md) (database, backend, frontend, DICOM viewer, AI model file).
+
 ### 1. Clone the Repository
 ```bash
 git clone https://github.com/Mazenmarwan023/DentAlign.git
@@ -87,14 +105,15 @@ cd DentAlign
 source .venv/bin/activate   # On Windows: .venv\Scripts\activate
 
 # Install Dependencies
-pip install -r backend/requirements.txt
+python -m pip install -r backend/requirements.txt
 
 # Run Migrations & Seed Demo Accounts
-python backend/manage.py migrate
-python backend/seed_demo_accounts.py
+cd backend
+python manage.py migrate
+python seed_demo_accounts.py
 
 # Start Django Backend Server (Port 8000)
-python backend/manage.py runserver 0.0.0.0:8000
+python manage.py runserver
 ```
 
 ### 3. Frontend Setup (Vite + React)
@@ -136,6 +155,9 @@ DentAlign/
 │   ├── medical/              # Patient medical history & diagnoses
 │   ├── patients/             # Patient management endpoints
 │   ├── staff/                # Doctor & staff profile views
+│   ├── cdss/models/          # Put UNetEfficientnetB0-best.pth here (not in git)
+│   ├── scripts/old_debug/    # Old one-off debug scripts (not needed to run the app)
+│   ├── backups/              # Database backups (not in git)
 │   ├── manage.py
 │   └── seed_demo_accounts.py # Demo user seeder script
 ├── frontend/                 # React + Vite application
@@ -145,7 +167,7 @@ DentAlign/
 │   │   ├── features/         # Feature modules (cdss, imaging, staff, patient)
 │   └── package.json
 ├── docs/                     # Screenshots & documentation assets
-│   └── screenshots/          # Place site screenshot PNG files here
+│   └── screenshots/          # README screenshots (radiology, DICOM viewer, patient images)
 └── README.md
 ```
 

@@ -202,10 +202,9 @@ class PaymentListView(generics.ListCreateAPIView):
 
 
 @api_view(['GET'])
-@permission_classes([IsDoctorOnly])
+@permission_classes([IsDoctorOrStaff])
 def dashboard_stats(request):
-    """Get dashboard statistics for staff - DOCTOR ONLY"""
-    # No need to check is_authenticated since IsDoctorOnly already checks it
+    """Get dashboard statistics for staff (doctors and nurses; the frontend lets both open the dashboard)"""
     today = timezone.now().date()
     this_month = timezone.now().replace(day=1).date()
     

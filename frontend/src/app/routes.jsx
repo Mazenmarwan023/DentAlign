@@ -170,6 +170,14 @@ const routes = [
     ),
   },
   {
+    path: "/patient/radiology",
+    element: (
+      <RoleBasedRoute allowedRoles={['Patient']}>
+        <PatientLayout><DicomViewer readOnly /></PatientLayout>
+      </RoleBasedRoute>
+    ),
+  },
+  {
     path: "/patient/bills",
     element: (
       <RoleBasedRoute allowedRoles={['Patient']}>
