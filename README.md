@@ -75,6 +75,8 @@
 
 ## Quick Start Guide
 
+> 📄 **What does it do?** Read the [project overview](./PROJECT_OVERVIEW.md) (features, roles, AI model, architecture).
+>
 > 📘 **New to this?** Follow the detailed beginner guide in [RUNNING_LOCALLY.md](./RUNNING_LOCALLY.md) (database, backend, frontend, DICOM viewer, AI model file).
 
 ### 1. Clone the Repository
