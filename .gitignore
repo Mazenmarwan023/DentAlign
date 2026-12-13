@@ -30,4 +30,6 @@ db.sqlite3
 # Uploaded imaging studies and AI model weights
 backend/media/
 *.pth
+# ...except the trained caries model, which ships with the project (26 MB)
+!backend/cdss/models/UNetEfficientnetB0-best.pth
 backend/backups/

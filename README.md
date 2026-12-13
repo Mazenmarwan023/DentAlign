@@ -155,7 +155,7 @@ DentAlign/
 │   ├── medical/              # Patient medical history & diagnoses
 │   ├── patients/             # Patient management endpoints
 │   ├── staff/                # Doctor & staff profile views
-│   ├── cdss/models/          # Put UNetEfficientnetB0-best.pth here (not in git)
+│   ├── cdss/models/          # Trained AI model (UNetEfficientnetB0-best.pth)
 │   ├── scripts/old_debug/    # Old one-off debug scripts (not needed to run the app)
 │   ├── backups/              # Database backups (not in git)
 │   ├── manage.py

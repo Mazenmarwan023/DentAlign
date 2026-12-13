@@ -162,14 +162,16 @@ then use the filter buttons and **Run AI Caries Detection**.
 
 ## 6. The AI caries model (CDSS)
 
-The trained model file is **not** inside the project (it is too big for Git). The code used to look
-for it in an old folder that no longer exists. To enable AI detection, copy your model file to:
+The trained model is included in the project at:
 
 ```
 DentAlign/backend/cdss/models/UNetEfficientnetB0-best.pth
 ```
 
-or put its full path into `backend/.env`:
+so AI detection works as soon as the backend runs; there's nothing extra to download.
+It was trained on Kaggle (U-Net with an EfficientNet-B0 encoder, grayscale input, 384 × 768).
+To try a newly trained version, replace that file (keep the same name), or put the new file's
+full path into `backend/.env`:
 
 ```
 CDSS_MODEL_PATH=/full/path/to/UNetEfficientnetB0-best.pth
