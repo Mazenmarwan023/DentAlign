@@ -15,6 +15,17 @@ export function getDisplayName(user = getCurrentUser()) {
   return name;
 }
 
+/** Doctors get the diagnostic tools (AI caries detection, deleting studies, reports). */
+export function isDoctor(user = getCurrentUser()) {
+  return user?.role === 'Doctor';
+}
+
+/** Login header for fetch() calls: { Authorization: 'Token …' } */
+export function authHeader() {
+  const token = localStorage.getItem('token');
+  return token ? { Authorization: `Token ${token}` } : {};
+}
+
 export function getInitials(user = getCurrentUser()) {
   const name = (user?.full_name || user?.email || '?').replace(/^dr\.?\s+/i, '').trim();
   return name

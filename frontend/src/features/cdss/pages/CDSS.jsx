@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import styles from './CDSS.module.css';
 import { API_BASE_URL } from '../../../utils/constants';
+import { authHeader } from '../../../utils/currentUser';
 
 export default function CDSS() {
     const [selectedImage, setSelectedImage] = useState(null);
@@ -38,10 +39,11 @@ export default function CDSS() {
 
             const apiResponse = await fetch(`${API_BASE_URL}/cdss/predict/`, {
                 method: 'POST',
+                headers: authHeader(),
                 body: formData,
             });
 
-            const data = await apiResponse.json();
+            const data = await apiResponse.json().catch(() => ({}));
 
             if (data.success && data.image) {
                 // The backend returns a simulated overlay or processed image
@@ -50,7 +52,7 @@ export default function CDSS() {
                 setConfidence(data.confidence);
                 setResultVisible(true);
             } else {
-                alert('Analysis failed: ' + (data.error || 'Unknown error'));
+                alert('Analysis failed: ' + (data.error || data.detail || 'Unknown error'));
             }
         } catch (error) {
             console.error('Error analyzing image:', error);

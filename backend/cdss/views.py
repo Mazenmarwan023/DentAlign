@@ -1,42 +1,38 @@
-from django.http import JsonResponse
-from django.views.decorators.csrf import csrf_exempt
 from PIL import Image
-import io
-import json
-from .utils import predict_caries_mask, get_overlay_base64
+from rest_framework.decorators import api_view, parser_classes, permission_classes
+from rest_framework.parsers import FormParser, MultiPartParser
+from rest_framework.response import Response
 
-@csrf_exempt
+from staff.permissions import IsDoctorOnly
+
+from .utils import get_overlay_base64, predict_caries_mask
+
+
+@api_view(['POST'])
+@parser_classes([MultiPartParser, FormParser])
+@permission_classes([IsDoctorOnly])
 def predict_view(request):
-    if request.method == 'POST':
-        try:
-            # Check if file is in request.FILES
-            if 'image' not in request.FILES:
-                return JsonResponse({'error': 'No image provided'}, status=400)
-            
-            image_file = request.FILES['image']
-            
-            # Open image
-            try:
-                img = Image.open(image_file).convert('L') # Convert to grayscale
-            except Exception as e:
-                 return JsonResponse({'error': 'Invalid image format'}, status=400)
+    """
+    AI caries detection (doctors only).
+    Body: multipart form with the X-ray in the "image" field.
+    Returns the X-ray with suspected caries drawn in red, plus a confidence score.
+    """
+    if 'image' not in request.FILES:
+        return Response({'error': 'No image provided'}, status=400)
 
-            # Run prediction
-            try:
-                mask, confidence = predict_caries_mask(img)
-            except Exception as e:
-                return JsonResponse({'error': f'Model inference failed: {str(e)}'}, status=500)
-            
-            # Generate visualization
-            overlay_b64 = get_overlay_base64(img, mask)
-            
-            return JsonResponse({
-                'success': True,
-                'image': f"data:image/png;base64,{overlay_b64}",
-                'confidence': float(confidence)
-            })
+    try:
+        img = Image.open(request.FILES['image']).convert('L')  # grayscale
+    except Exception:
+        return Response({'error': 'Invalid image format'}, status=400)
 
-        except Exception as e:
-            return JsonResponse({'error': str(e)}, status=500)
-    
-    return JsonResponse({'error': 'Method not allowed'}, status=405)
+    try:
+        mask, confidence = predict_caries_mask(img)
+        overlay_b64 = get_overlay_base64(img, mask)
+    except Exception as exc:
+        return Response({'error': f'Model inference failed: {exc}'}, status=500)
+
+    return Response({
+        'success': True,
+        'image': f"data:image/png;base64,{overlay_b64}",
+        'confidence': float(confidence),
+    })

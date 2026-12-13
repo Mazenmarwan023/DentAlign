@@ -12,7 +12,7 @@ const getCurrentUser = () => {
   
   try {
     return JSON.parse(user);
-  } catch (e) {
+  } catch {
     return null;
   }
 };
@@ -25,9 +25,10 @@ export default function RoleBasedRoute({ children, allowedRoles = [] }) {
     return <Navigate to="/login" replace />;
   }
   
-  // If user doesn't have required role, redirect to unauthorized page
+  // Not allowed here (e.g. a nurse opening a doctor-only page): go back to your own dashboard
   if (allowedRoles.length > 0 && !allowedRoles.includes(user.role)) {
-    return <Navigate to="/unauthorized" replace />;
+    const home = user.role === 'Patient' ? '/patient/dashboard' : '/staff/dashboard';
+    return <Navigate to={home} replace />;
   }
   
   // User is authenticated and has correct role

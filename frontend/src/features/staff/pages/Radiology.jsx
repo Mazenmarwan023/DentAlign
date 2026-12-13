@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import styles from './Radiology.module.css';
 import { renderSlice, uploadStudy } from '../../imaging/api/imagingApi';
 import { API_BASE_URL } from '../../../utils/constants';
+import { authHeader, isDoctor } from '../../../utils/currentUser';
 
 export default function Radiology() {
     const [selectedImage, setSelectedImage] = useState(null);
@@ -93,10 +94,11 @@ export default function Radiology() {
 
             const apiResponse = await fetch(`${API_BASE_URL}/cdss/predict/`, {
                 method: 'POST',
+                headers: authHeader(),
                 body: formData,
             });
 
-            const data = await apiResponse.json();
+            const data = await apiResponse.json().catch(() => ({}));
             if (data.success && data.image) {
                 setCdssResult({
                     overlayImage: data.image,
@@ -104,7 +106,7 @@ export default function Radiology() {
                     detections: data.confidence > 0 ? 'Caries/Lesion detected in target scan.' : 'No caries detected.'
                 });
             } else {
-                alert('CDSS Analysis note: ' + (data.error || 'Unable to process image.'));
+                alert('CDSS Analysis note: ' + (data.error || data.detail || 'Unable to process image.'));
             }
         } catch (err) {
             console.error('CDSS error:', err);
@@ -175,13 +177,19 @@ export default function Radiology() {
                                 </button>
                             </div>
 
-                            <button 
-                                className={styles.cdssBtn} 
-                                onClick={runCdssAnalysis}
-                                disabled={cdssLoading}
-                            >
-                                {cdssLoading ? 'Running AI CDSS...' : '⚡ Run AI Caries Detection'}
-                            </button>
+                            {isDoctor() ? (
+                                <button
+                                    className={styles.cdssBtn}
+                                    onClick={runCdssAnalysis}
+                                    disabled={cdssLoading}
+                                >
+                                    {cdssLoading ? 'Running AI CDSS...' : '⚡ Run AI Caries Detection'}
+                                </button>
+                            ) : (
+                                <p className={styles.doctorOnlyNote}>
+                                    🔒 AI caries detection is available to doctors only.
+                                </p>
+                            )}
                         </div>
                     )}
 
