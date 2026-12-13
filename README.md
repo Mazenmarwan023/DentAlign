@@ -23,7 +23,13 @@
 
 ### 1. Homepage & Landing Portal
 
+The public website for the clinic. It has a photo slider with the clinic's message, an "About" section, the clinic's specialties (orthodontics, cosmetic dentistry, implants), and links to the doctors, sign-up, login and contact pages.
+
+**Landing page with the photo slider:**
+
 <img width="1792" height="948" alt="Screenshot 2026-07-31 at 6 13 11 PM" src="https://github.com/user-attachments/assets/01ee30c4-55e9-4cd8-9b2b-b4bd486d7af3" />
+
+**About the clinic and its specialties:**
 
 <img width="1792" height="1025" alt="Screenshot 2026-07-31 at 6 13 37 PM" src="https://github.com/user-attachments/assets/172ab7c7-dfab-4462-addd-f5aacc2fb12b" />
 
@@ -31,15 +37,25 @@
 
 ### 2. Login & Role Authentication
 
+Doctors, nurses, staff and patients all use the same login page. After signing in, the system checks the account's role and opens the right portal: the staff portal for doctors, nurses and staff, or the patient portal for patients. New patients can sign up here, and doctors and nurses have their own sign-up forms that ask for a license number.
+
 <img width="1765" height="1036" alt="Screenshot 2026-07-31 at 6 14 44 PM" src="https://github.com/user-attachments/assets/1f873c16-d9b1-47c9-b71e-8487cf62a48b" />
 
 ---
 
 ### 3. Doctor & Staff Dashboard
 
+The staff portal, opened from the ☰ menu. Doctors, nurses and front-desk staff share it. Some tools are for doctors only: AI caries detection, deleting imaging studies, and Reports.
+
+**Dashboard:** today's appointments, total patients, pending and overdue invoices, and an appointment list for any chosen date.
+
 <img width="1791" height="595" alt="Screenshot 2026-07-31 at 6 17 55 PM" src="https://github.com/user-attachments/assets/1187e7bf-431b-4e6a-b864-6ca72ff46838" />
 
+**Radiology & Imaging Suite before a scan is loaded:** upload an X-ray or DICOM scan and see recent radiology logs. Section 4 shows it with a scan and the AI result.
+
 <img width="1788" height="905" alt="Screenshot 2026-07-31 at 6 19 14 PM" src="https://github.com/user-attachments/assets/45dfe963-a7af-41c3-8d5a-aea1c27c87d4" />
+
+**Reports & Analytics (doctors only):** revenue, monthly appointments, appointment status and patient growth, drawn with Chart.js.
 
 <img width="1768" height="1014" alt="Screenshot 2026-07-31 at 6 19 40 PM" src="https://github.com/user-attachments/assets/c2524253-654a-4b83-b55e-41e194512b8d" />
 
@@ -64,9 +80,17 @@ Staff upload DICOM files, DICOM series or X-ray images, adjust level/width, zoom
 
 ### 6. Patient Portal & Booking Flow
 
+What patients see after logging in. They can book appointments with a doctor in a free time slot, update their profile, and see their prescriptions, medical history, bills and X-rays.
+
+**Prescriptions:** each visit's diagnosis and medications, with filters by doctor and date.
+
 <img width="1775" height="867" alt="Screenshot 2026-07-31 at 6 22 31 PM" src="https://github.com/user-attachments/assets/67a106ed-6bed-4ab8-bd6c-2fa33c293e2c" />
 
+**Medical History:** past visits with diagnosis and outcome, chronic conditions, allergies, past surgeries and a radiology summary.
+
 <img width="1784" height="1012" alt="Screenshot 2026-07-31 at 6 22 48 PM" src="https://github.com/user-attachments/assets/7f46d54a-9d09-4ab0-8053-928889bc7559" />
+
+**Bills & Payments:** invoices for each visit, showing paid or unpaid status.
 
 <img width="1782" height="839" alt="Screenshot 2026-07-31 at 6 23 08 PM" src="https://github.com/user-attachments/assets/1257217b-986f-40b1-917d-ef106aab8f07" />
 
@@ -138,8 +162,9 @@ Application endpoints:
 
 | Role | Email | Password | Allowed Access |
 | :--- | :--- | :--- | :--- |
-| 👨‍⚕️ **Doctor** | `doctor@dentalign.com` | `password123` | Full Staff Access, Radiology, CDSS, Analytics |
-| 👤 **Patient** | `patient@dentalign.com` | `password123` | Booking, Prescriptions, Treatment History |
+| 👨‍⚕️ **Doctor** | `doctor@dentalign.com` | `password123` | Full Staff Access, Radiology, AI Caries Detection (CDSS), Deleting Scans, Reports & Analytics |
+| 👩‍⚕️ **Nurse** | `nurse@dentalign.com` | `password123` | Staff Dashboard, Appointments, Patients, Radiology & DICOM Viewer (no AI detection, deleting scans or reports) |
+| 👤 **Patient** | `patient@dentalign.com` | `password123` | Booking, Profile, Prescriptions, Treatment History, Own Radiology Images |
 
 ---
 
